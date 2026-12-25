@@ -8,12 +8,32 @@ const CONTACT_MESSAGE_FIELDS = {
    message: "Message",
 };
 
-const validateFormData = (data) => {
-   const requiredFields = ['name', 'email', 'subject', 'message'];
+const MAX_FIELD_LENGTH = {
+   name: 200,
+   email: 254,
+   subject: 300,
+   message: 10000,
+};
 
-   for (const field of requiredFields) {
-      if (!data[field] || data[field].trim() === "") {
+const escapeHtml = (value) =>
+    value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+const validateFormData = (data) => {
+   if (!data || typeof data !== "object") {
+      return "Invalid form data";
+   }
+
+   for (const field of Object.keys(CONTACT_MESSAGE_FIELDS)) {
+      if (typeof data[field] !== "string" || data[field].trim() === "") {
          return `${CONTACT_MESSAGE_FIELDS[field]} is required`;
+      }
+      if (data[field].length > MAX_FIELD_LENGTH[field]) {
+         return `${CONTACT_MESSAGE_FIELDS[field]} is too long`;
       }
    }
 
@@ -24,14 +44,16 @@ const validateFormData = (data) => {
    return null;
 };
 
+// Only known fields, so extra keys in the request body never reach the email.
 const generateEmailContent = (data) => {
-   const stringData = Object.entries(data).reduce(
-       (str, [key, val]) =>
-           (str += `${CONTACT_MESSAGE_FIELDS[key]}: \n${val} \n \n`),
+   const fields = Object.entries(CONTACT_MESSAGE_FIELDS);
+   const stringData = fields.reduce(
+       (str, [key, label]) =>
+           (str += `${label}: \n${data[key]} \n \n`),
        ""
    );
-   const htmlData = Object.entries(data).reduce((str, [key, val]) => {
-      return (str += `<h3 class="form-heading" align="left">${CONTACT_MESSAGE_FIELDS[key]}</h3><p class="form-answer" align="left">${val}</p>`);
+   const htmlData = fields.reduce((str, [key, label]) => {
+      return (str += `<h3 class="form-heading" align="left">${label}</h3><p class="form-answer" align="left">${escapeHtml(data[key])}</p>`);
    }, "");
 
    return {
@@ -74,7 +96,9 @@ export const POST = async (req) => {
          status: 200,
       });
    } catch (error) {
-      return new Response(JSON.stringify({ message: error.message }), {
+      // eslint-disable-next-line no-console
+      console.error("Contact form send failed:", error);
+      return new Response(JSON.stringify({ message: "Failed to send message" }), {
          status: 500,
       });
    }
