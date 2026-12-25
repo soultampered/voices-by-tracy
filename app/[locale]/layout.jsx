@@ -6,6 +6,8 @@ import { ModalProvider } from "./context/ModalContext";
 import LargePlayer from "@components/LargePlayer";
 import ModalContainer from "@components/ModalContainer";
 import {ChakraProvider} from "@chakra-ui/react";
+import initTranslations, { i18nNamespaces } from 'app/i18n';
+import TranslationsProvider from "@components/TranslationsProvider";
 
 export const metadata = {
     title: "Voices by Tracy",
@@ -15,10 +17,14 @@ export const metadata = {
     }
 }
 
-const RootLayout = ({ children }) => {
+const RootLayout = async ({ children, params }) => {
+    const { locale } = await params;
+    const { resources } = await initTranslations(locale, i18nNamespaces);
+
     return (
-            <html lang="en">
+            <html lang={locale}>
             <body className="enter-card-background">
+            <TranslationsProvider resources={resources} locale={locale} namespaces={i18nNamespaces}>
             <ChakraProvider>
                 <ModalProvider>
                     <VideoProvider>
@@ -33,6 +39,7 @@ const RootLayout = ({ children }) => {
                 </ModalProvider>
                 <CookiePopup />
             </ChakraProvider>
+            </TranslationsProvider>
             </body>
             </html>
     )

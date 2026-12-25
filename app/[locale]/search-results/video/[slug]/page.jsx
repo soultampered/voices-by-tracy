@@ -1,13 +1,9 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import initTranslations from "app/i18n";
-import TranslationsProvider from "@components/TranslationsProvider";
 import Header from "@components/Header";
 import Footer from "@components/Footer";
 import { buttonList } from "@public/demoData";
 import { getMediaBySlugCached } from "@/lib/db/queries/media";
-
-const i18nNamespaces = ['common','buttons','contact','services'];
 
 // next-i18n-router's rewrite leaves non-ASCII slugs percent-encoded instead of
 // letting Next.js decode them, so params.slug can arrive as "D%C3%A9mo..." here.
@@ -37,8 +33,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function VideoPage({ params }) {
-    const { locale, slug } = await params;
-    const { resources } = await initTranslations(locale, i18nNamespaces);
+    const { slug } = await params;
     const auditionBtn = buttonList.find((button) => button.id === '1');
     const media = await getMediaBySlugCached(decodeSlug(slug));
 
@@ -47,7 +42,7 @@ export default async function VideoPage({ params }) {
     }
 
     return (
-        <TranslationsProvider resources={resources} locale={locale} namespaces={i18nNamespaces}>
+        <>
             <div className="enter-card-background">
                 <Header />
                 <div className="bodyContainer">
@@ -118,6 +113,6 @@ export default async function VideoPage({ params }) {
                 </div>
                 <Footer auditionBtn={auditionBtn} />
             </div>
-        </TranslationsProvider>
+        </>
     );
 }

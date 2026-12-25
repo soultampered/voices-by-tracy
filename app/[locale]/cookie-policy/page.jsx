@@ -1,11 +1,8 @@
 import React from "react";
-import initTranslations from 'app/i18n';
-import TranslationsProvider from "@components/TranslationsProvider";
+import initTranslations, { i18nNamespaces } from 'app/i18n';
 import Header from "@components/Header";
 import Footer from "@components/Footer";
 import {buttonList} from "@public/demoData";
-
-const i18nNamespaces = ['common','buttons','contact','services']
 
 export const metadata = {
 	title: "Cookie Policy",
@@ -14,11 +11,11 @@ export const metadata = {
 
 export default async function CookiePolicyPage({ params }) {
 	const { locale } = await params;
-	const { t, resources } = await initTranslations(locale, i18nNamespaces);
+	const { t } = await initTranslations(locale, i18nNamespaces);
 	const auditionBtn = buttonList.find(button => button.id === '1');
 
 	return (
-		<TranslationsProvider resources={resources} locale={locale} namespaces={i18nNamespaces}>
+		<>
 			<div className='enter-card-background'>
 				<Header/>
 				<div className="bodyContainer">
@@ -52,6 +49,6 @@ export default async function CookiePolicyPage({ params }) {
 				</div>
 				<Footer auditionBtn={auditionBtn}/>
 			</div>
-		</TranslationsProvider>
+		</>
 	)
 }

@@ -4,21 +4,15 @@ import Testimonials from "@components/Testimonials";
 import HeroReel from "@components/HeroReel";
 import Footer from '@components/Footer.js';
 import {buttonList} from "@public/demoData.js";
-import initTranslations from 'app/i18n';
-import TranslationsProvider from "@components/TranslationsProvider";
 
-const i18nNamespaces = ['common','buttons','contact','services']
-
-export default async function Home({ params }){
-    const { locale } = await params;
-    const { t, resources } = await initTranslations(locale, i18nNamespaces);
+export default async function Home(){
 
     const auditionBtn = buttonList.find((button) => button.id === '1');
     const submitBtn = buttonList.find((button) => button.id === '3');
     const closeBtn = buttonList.find((button) => button.id === '4');
 
     return (
-        <TranslationsProvider resources={resources} locale={locale} namespaces={i18nNamespaces}>
+        <>
             <div className='background'>
                 <Header/>
                 <HeroReel/>
@@ -28,6 +22,6 @@ export default async function Home({ params }){
                 </div>
             </div>
             <Footer auditionBtn={auditionBtn}/>
-        </TranslationsProvider>
+        </>
     );
 }
