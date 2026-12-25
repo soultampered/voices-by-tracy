@@ -8,18 +8,12 @@ import Header from '@components/Header.js';
 import NoSSRContact from '@components/NoSSRContact.js';
 import Footer from '@components/Footer.js';
 import {buttonList} from "@public/demoData.js";
-import initTranslations from 'app/i18n';
-import TranslationsProvider from "@components/TranslationsProvider";
 
-const i18nNamespaces = ['common','buttons','contact','services']
-
-export default async function ContactPage({ params }){
-    const { locale } = await params;
-    const { t, resources } = await initTranslations(locale, i18nNamespaces);
+export default async function ContactPage(){
     const auditionBtn = buttonList.find(button => button.id === '1');
 
     return (
-        <TranslationsProvider resources={resources} locale={locale} namespaces={i18nNamespaces}>
+        <>
             <div className='enter-card-background'>
                 <Header/>
                 <div className="bodyContainer">
@@ -27,6 +21,6 @@ export default async function ContactPage({ params }){
                 </div>
                 <Footer auditionBtn={auditionBtn}/>
             </div>
-        </TranslationsProvider>
+        </>
     );
 }
